@@ -1,4 +1,5 @@
 #include "config.h"
+#include "renderer/shaderProgram.h"
 
 // Матрица расположения вершин треугольника
 GLfloat points[] = {
@@ -101,29 +102,16 @@ int main()
     // Установка цвета окна
     glClearColor(0, 0, 0, 1);
 
-    // Идентефикация шейдера вершин
-    GLuint vs = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vs, 1, &vertex_shader, nullptr);
-    glCompileShader(vs);
+    std::string vertexShader(vertex_shader);
+    std::string fragmentShader(fragment_shader);
 
-    // Идентефикация фрагментного шейдера
-    GLuint fs = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fs, 1, &fragment_shader, nullptr);
-    glCompileShader(fs);
+    Renderer::shaderProgram shaderProgram(vertexShader, fragmentShader);
 
-    // Генерация программы шейдеров
-    GLuint shader_program = glCreateProgram();
-
-    // Прикрепление шейдеров к shader_program
-    glAttachShader(shader_program, vs);
-    glAttachShader(shader_program, fs);
-
-    // Линковка программы шейдеров
-    glLinkProgram(shader_program);
-
-    // Освобождение памяти.
-    glDeleteShader(fs);
-    glDeleteShader(vs);
+    if (!shaderProgram.isCompiled())
+    {
+        std::cerr << "SHADER PROGRAM: can't create shaderProgram!" << '\n';
+        return 1;
+    }
 
     // Создание VertexBufferObject
     GLuint points_VBO = 0;
@@ -157,7 +145,7 @@ int main()
     {
         // glClear в данном случае заливка только буфера цвета
         glClear(GL_COLOR_BUFFER_BIT);
-        glUseProgram(shader_program);
+        shaderProgram.use();
         glBindVertexArray(vao);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         // Свап фронт/бэк буферов

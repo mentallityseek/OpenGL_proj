@@ -8,9 +8,12 @@ project(${PROJECT_NAME} VERSION 1.0.0)
 
 #Системный пакет glfw
 find_package(glfw3)
-
+set(CMAKE_CXX_STANDARD 17)
 #Основные файлы исходного кода
-add_executable(${PROJECT_NAME} src/config.h src/main.cpp)
+add_executable(${PROJECT_NAME} 
+    src/config.h src/main.cpp
+    src/renderer/shaderProgram.cpp
+    src/renderer/shaderprogram.h)
 
 #линовка GLFW к проекту
 target_include_directories(${PROJECT_NAME} PRIVATE dependencies) #Папка с hpp GLFW
